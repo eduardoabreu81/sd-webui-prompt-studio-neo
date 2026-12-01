@@ -3,7 +3,8 @@
 Only the safetensors header is read: tensor names, shapes and __metadata__.
 The answer is a set of labels. Most labels are Forge Neo UI preset names
 (modules_forge/presets.py); a few name architectures that have no built-in
-preset (fibo2, flux3, h3, ideogram4, yue2) so they can still be recognised. An empty set
+preset (fibo2, flux3, h3, ideogram4, iris, ltx, sensenova, yue2) so they can still be
+recognised: their extensions add a preset of the same name. An empty set
 means unknown. A set with more than one label means the header cannot tell
 those architectures apart, and the LoRA belongs with each of them.
 
@@ -23,7 +24,7 @@ import struct
 from pathlib import Path
 
 # Bump when the rules change, so cached results are recomputed.
-CLASSIFIER_VERSION = 5
+CLASSIFIER_VERSION = 6
 
 MAX_HEADER = 100 * 1024 * 1024
 
@@ -52,6 +53,8 @@ def read_safetensors_header(path: Path):
 # Adapter suffix after the module name: (adapter kind, regex).
 _SUFFIXES = [
     ("lora", re.compile(r"[._](lora_up|lora_down|lora_mid)\.weight$")),
+    # Bare form some trainers write (Iris 3B's turbo LoRA): no ".weight" after lora_up / lora_down
+    ("lora", re.compile(r"[._](lora_up|lora_down)$")),
     ("lora", re.compile(r"\.(lora_A|lora_B)(?:\.default)?(?:\.weight)?$")),
     ("lora", re.compile(r"\.lora\.(up|down)\.weight$")),
     ("lora", re.compile(r"_lora\.(up|down)\.weight$")),
@@ -116,9 +119,10 @@ def _widths(parts: dict):
         return None
 
     try:
-        up = find("lora_up.weight", "lora_B.weight", "lora_B.default.weight", "lora_B", "lora.up.weight", "up.weight")
-        down = find("lora_down.weight", "lora_A.weight", "lora_A.default.weight", "lora_A", "lora.down.weight",
-                    "down.weight")
+        up = find("lora_up.weight", "lora_up", "lora_B.weight", "lora_B.default.weight", "lora_B", "lora.up.weight",
+                  "up.weight")
+        down = find("lora_down.weight", "lora_down", "lora_A.weight", "lora_A.default.weight", "lora_A",
+                    "lora.down.weight", "down.weight")
         if up or down:
             return (up[0] if up else None, down[1] if down and len(down) > 1 else None)
         w1 = parts.get("lokr_w1")
@@ -250,6 +254,7 @@ _LUMINA_NAMES = [
 ]
 _KREA_BLOCKS = "(blocks|txtfusion.layerwise_blocks|txtfusion.refiner_blocks)"
 _KREA_DIFFUSERS_BLOCKS = "(transformer_blocks|text_fusion.layerwise_blocks|text_fusion.refiner_blocks)"
+_LTX_ATTENTION = "(attn1|attn2|audio_attn1|audio_attn2|audio_to_video_attn|video_to_audio_attn)"
 
 
 def _klein(d, mlp, single_in, double_max, single_max):
@@ -582,6 +587,77 @@ FAMILIES = [
                 ("layers.#.adaln_modulation", 18432, 512),
             ],
             {"layers.#": 34},
+        )],
+    ),
+    # Iris 3B (iris-3b-forge-neo): a pixel-space DiT, 2560 wide, with 8 dual blocks (separate image "x" and text "y"
+    # streams) and then 16 single ones. The trunk's SwiGLU is 6826 wide (zero-padded to 6912 in the INT8 build), so
+    # only the widths that face the hidden size are probed.
+    _Family(
+        "iris",
+        [
+            "blocks.#.attn.(q|k|v)_proj_(x|y)",
+            "blocks.#.attn.proj_(x|y)",
+            "blocks.#.attn.(q|k)_norm_(x|y)",
+            "blocks.#.attn_gate_(x|y)",
+            "blocks.#.mlp_(x|y).(w1|w2|w3)",
+            "blocks.#.(q_proj|k_proj|v_proj|attn_gate|attn_proj)",
+            "blocks.#.mlp.(w1|w2|w3)",
+            "y_embedder.refiner.blocks.#.(attn.(qkv|proj)|mlp.(w1|w2|w3))",
+            "y_embedder.layer_blocks.#.(attn.(qkv|proj)|mlp.(0|2))",
+            "pixel_blocks.#.(adaln|compress|expand|attn.(qkv|proj)|mlp.(fc1|fc2))",
+        ],
+        [_Variant(
+            [
+                ("blocks.#.attn.(q_proj_(x|y)|proj_(x|y))", 2560, 2560),
+                ("blocks.#.attn.(k|v)_proj_(x|y)", 640, 2560),
+                ("blocks.#.attn_gate_(x|y)", 2560, 2560),
+                ("blocks.#.(q_proj|attn_gate|attn_proj)", 2560, 2560),
+                ("blocks.#.(k_proj|v_proj)", 640, 2560),
+                ("blocks.#.mlp(_x|_y)?.(w1|w3)", None, 2560),
+                ("blocks.#.mlp(_x|_y)?.w2", 2560, None),
+            ],
+            {"blocks.#": 24},
+        )],
+    ),
+    # LTX-2.x (ltx-video-forge-neo): an audio-video DiT of 48 blocks, a 4096-wide video stream and a 2048-wide audio
+    # one, joined by the two cross-attentions between them. LTX-2.0, 2.3 and 2.5 share these widths.
+    _Family(
+        "ltx",
+        [
+            "transformer_blocks.#." + _LTX_ATTENTION + ".(to_q|to_k|to_v|to_gate_logits|to_out.0|q_norm|k_norm)",
+            "transformer_blocks.#.(ff|audio_ff).net.(0.proj|2)",
+        ],
+        [_Variant(
+            [
+                ("transformer_blocks.#.attn1.(to_q|to_k|to_v|to_out.0)", 4096, 4096),
+                ("transformer_blocks.#.audio_attn1.(to_q|to_k|to_v|to_out.0)", 2048, 2048),
+                ("transformer_blocks.#.ff.net.0.proj", 16384, 4096),
+                ("transformer_blocks.#.ff.net.2", 4096, 16384),
+                ("transformer_blocks.#.audio_ff.net.0.proj", 8192, 2048),
+                ("transformer_blocks.#.audio_ff.net.2", 2048, 8192),
+                ("transformer_blocks.#.audio_to_video_attn.to_q", 2048, 4096),
+                ("transformer_blocks.#.video_to_audio_attn.to_q", 2048, 2048),
+            ],
+            {"transformer_blocks.#": 48},
+        )],
+    ),
+    # SenseNova-U1.6 (sensenova-forge-neo): Qwen3-style decoder layers (4096 wide, 32 query and 8 key/value heads of
+    # 128, MLP 12288) used as an image DiT. The widths are those of an 8B Qwen3 too, so a language-model adapter of
+    # the same width would also read as SenseNova; the 42 layers only tell them apart past layer 41.
+    _Family(
+        "sensenova",
+        [
+            "(model.)?layers.#.self_attn.(q_proj|k_proj|v_proj|o_proj|q_norm|q_norm_hw|k_norm|k_norm_hw)",
+            "(model.)?layers.#.mlp.(gate_proj|up_proj|down_proj)",
+        ],
+        [_Variant(
+            [
+                ("(model.)?layers.#.self_attn.(q_proj|o_proj)", 4096, 4096),
+                ("(model.)?layers.#.self_attn.(k_proj|v_proj)", 1024, 4096),
+                ("(model.)?layers.#.mlp.(gate_proj|up_proj)", 12288, 4096),
+                ("(model.)?layers.#.mlp.down_proj", 4096, 12288),
+            ],
+            {"layers.#": 42, "model.layers.#": 42},
         )],
     ),
 ]

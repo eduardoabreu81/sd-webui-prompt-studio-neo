@@ -5,8 +5,11 @@ const LORA_TRIGGER = () => TAC_CFG.useLoras && tagword.match(LORA_REGEX);
 // A UI preset outside this list turns the architecture filter off instead of hiding every LoRA.
 const LORA_ARCH_LABELS = new Set([
     "sd", "xl", "flux", "klein", "qwen", "qwen21", "lumina", "zit", "wan", "anima", "ernie", "pid",
-    "krea", "moss", "fibo2", "flux3", "h3", "ideogram4", "yue2",
+    "krea", "moss", "fibo2", "flux3", "h3", "ideogram4", "yue2", "iris", "ltx", "sensenova", "iris_z",
 ]);
+// A preset whose model is another architecture's weights, so that architecture's LoRAs fit it
+// (Iris-Z is FLUX.2 [klein] 9B).
+const LORA_ARCH_PRESET_ALIASES = { iris_z: ["klein"] };
 const LORA_ARCH_SEPARATOR = " " + String.fromCharCode(0xb7) + " ";
 
 // Forge Neo's UI preset, when the architecture filter can use it; null turns the filter off.
@@ -19,7 +22,8 @@ function currentLoraArchPreset() {
 // 0 = matches the preset, 1 = unknown architecture (or no filter), 2 = another architecture.
 function loraArchRank(arch, preset) {
     if (!preset || !arch || arch.size === 0) return 1;
-    return arch.has(preset) ? 0 : 2;
+    const fits = [preset, ...(LORA_ARCH_PRESET_ALIASES[preset] || [])];
+    return fits.some(label => arch.has(label)) ? 0 : 2;
 }
 
 class LoraParser extends BaseTagParser {
@@ -65,10 +69,11 @@ class LoraParser extends BaseTagParser {
 
             let result = new AutocompleteResult(name, ResultType.lora)
             result.meta = "Lora";
-            // With the filter on, name every architecture that is not the preset's
-            // (others only survive "Show matching first"), and mark unknown ones.
-            if (archRank === 2) result.meta += LORA_ARCH_SEPARATOR + [...t[3]].join("/");
-            else if (archRank === 1 && preset) result.meta += LORA_ARCH_SEPARATOR + "unknown";
+            // With the filter on, name the architecture of every LoRA, the preset's own included,
+            // so a badge reads the same wherever the LoRA sits in the list; mark unknown ones.
+            if (preset) {
+                result.meta += LORA_ARCH_SEPARATOR + (archRank === 1 ? "unknown" : [...t[3]].join("/"));
+            }
             result.sortKey = t[1];
             result.hash = t[2];
             result.archRank = archRank;
