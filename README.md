@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39.0+-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -46,6 +46,12 @@
 
 ## 🆕 What's New
 
+### v0.3.3 - Every LoRA Badge Names Its Architecture
+
+- **The LoRA badge always names its architecture** - with the architecture filter on, every LoRA reads "Lora · <architecture>" (or "· unknown"), also the ones that match the preset, which used to show a bare "Lora"
+- **Iris 3B, LTX-2.x and SenseNova-U1.6 LoRAs recognised**, and Iris-Z (FLUX.2 [klein] 9B) accepts klein LoRAs
+- **LoRAs saved with bare `lora_down` / `lora_up` keys are read**, such as Iris's turbo LoRA. Cached results are recomputed once
+
 ### v0.3.2 - Clicking a Suggestion While Editing a Tag
 
 - **A click on a suggestion always inserts it** - editing a tag already in the prompt (for example erasing the end of `hand on own chest` to pick another one) could leave a list you could see but not click
@@ -71,6 +77,12 @@
 ---
 
 ## 📖 Changelog
+
+### v0.3.3 - Every LoRA Badge Names Its Architecture
+
+- **The LoRA badge always names its architecture** - with the architecture filter on, every LoRA reads "Lora · <architecture>" (or "· unknown"), also the ones that match the preset, which used to show a bare "Lora"
+- **Iris 3B, LTX-2.x and SenseNova-U1.6 LoRAs recognised**, and Iris-Z (FLUX.2 [klein] 9B) accepts klein LoRAs
+- **LoRAs saved with bare `lora_down` / `lora_up` keys are read**, such as Iris's turbo LoRA. Cached results are recomputed once
 
 ### v0.3.2 - Clicking a Suggestion While Editing a Tag
 
