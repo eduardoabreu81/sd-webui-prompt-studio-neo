@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39.0+-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.3-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.4-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -46,6 +46,10 @@
 
 ## 🆕 What's New
 
+### v0.3.4 - Forge Neo's New Presets
+
+- **LoRA filter and Anima prefix follow the UI preset again** - on a Forge Neo with the [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680), the preset list shows names such as *Z-Image-Turbo* instead of *zit*, which turned the autocomplete's architecture filter off and the Anima artist prefix to its fallback; both now read the preset's model, presets of your own from the **Preset Editor** included
+
 ### v0.3.3 - Every LoRA Badge Names Its Architecture
 
 - **The LoRA badge always names its architecture** - with the architecture filter on, every LoRA reads "Lora · <architecture>" (or "· unknown"), also the ones that match the preset, which used to show a bare "Lora"
@@ -77,6 +81,10 @@
 ---
 
 ## 📖 Changelog
+
+### v0.3.4 - Forge Neo's New Presets
+
+- **LoRA filter and Anima prefix follow the UI preset again** - on a Forge Neo with the [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680), the preset list shows names such as *Z-Image-Turbo* instead of *zit*, which turned the autocomplete's architecture filter off and the Anima artist prefix to its fallback; both now read the preset's model, presets of your own from the **Preset Editor** included
 
 ### v0.3.3 - Every LoRA Badge Names Its Architecture
 
