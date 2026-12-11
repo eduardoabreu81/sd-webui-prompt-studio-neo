@@ -36,6 +36,7 @@ try:
     )
     from scripts.shared_paths import *
     from scripts.lora_arch import CLASSIFIER_VERSION, classify, read_safetensors_header, user_label
+    from scripts.preset_arch import preset_archs
 except ModuleNotFoundError:
     # Forge Neo can expose extension scripts as sibling modules instead of a
     # conventional package, depending on extension load order.
@@ -58,6 +59,7 @@ except ModuleNotFoundError:
     )
     from shared_paths import *
     from lora_arch import CLASSIFIER_VERSION, classify, read_safetensors_header, user_label
+    from preset_arch import preset_archs
 
 try:
     try:
@@ -827,7 +829,7 @@ def on_ui_settings():
         "tac_modelKeywordCivitai": shared.OptionInfo(False, "Fetch trigger words from CivitAI when metadata is unavailable").info("Uses the single 'CivitAI API Key' setting above. Results are stored in Prompt Studio's internal cache; model sidecars are never modified."),
         "tac_artistAtTrigger": shared.OptionInfo(False, "Show Artist tags when typing '@'").info("Filters completions to Artist tags from the loaded tag set. The typed '@' is kept on insertion, so you get Anima's '@artist' syntax without needing the option below."),
         "tac_artistInsertAt": shared.OptionInfo(False, "Always add '@' before inserted Artist tags").info("Applies to all Artist tags, independently of the loaded checkpoint."),
-        "tac_animaArtistPrefix": shared.OptionInfo("Off", "Auto-prefix Danbooru and Gelbooru Artist tags with '@' for Anima checkpoints", gr.Dropdown, lambda: {"choices": ["Off", "Auto"]}).info("Applies while the UI Preset is 'anima'. Without a UI Preset it checks the checkpoint's base model: Browser Neo metadata when available, then Prompt Studio's own cache/CivitAI lookup."),
+        "tac_animaArtistPrefix": shared.OptionInfo("Off", "Auto-prefix Danbooru and Gelbooru Artist tags with '@' for Anima checkpoints", gr.Dropdown, lambda: {"choices": ["Off", "Auto"]}).info("Applies while the UI Preset is an Anima one (the Anima preset, or any preset of the anima architecture made in Forge Neo's Preset Editor). Without a UI Preset it checks the checkpoint's base model: Browser Neo metadata when available, then Prompt Studio's own cache/CivitAI lookup."),
         # Prompt helper settings
         "tac_dimUsedTags": shared.OptionInfo(True, "Dim results the prompt already contains").info("shown next to the 🔁 marker"),
         "tac_selectUsedTag": shared.OptionInfo(True, "Choosing a tag the prompt already contains selects it instead of adding a duplicate").info("the partly typed word is removed"),
@@ -1100,6 +1102,16 @@ def api_tac(_: gr.Blocks, app: FastAPI):
         except Exception as e:
             print(f"[Tag Autocomplete Neo] Checkpoint base model lookup failed: {e}")
             return Response(status_code=500)
+
+    @app.get("/tacapi/v1/preset-archs")
+    async def get_preset_archs():
+        """Each UI preset's architecture by its name, for the LoRA architecture filter and
+        the Anima artist prefix; empty before Forge Neo's preset rewrite (see preset_arch.py)."""
+        try:
+            return JSONResponse(preset_archs())
+        except Exception as e:
+            print(f"[Tag Autocomplete Neo] Could not list the UI presets' architectures: {e}")
+            return JSONResponse({})
 
     @app.get("/tacapi/v1/lora-cached-hash/{lora_name}")
     async def get_lora_cached_hash(lora_name: str):

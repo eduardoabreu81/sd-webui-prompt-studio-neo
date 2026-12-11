@@ -1,10 +1,11 @@
 """Tell which model architecture a LoRA / LyCORIS / LoKr file was trained for.
 
 Only the safetensors header is read: tensor names, shapes and __metadata__.
-The answer is a set of labels. Most labels are Forge Neo UI preset names
-(modules_forge/presets.py); a few name architectures that have no built-in
+The answer is a set of labels. Most labels are Forge Neo UI preset architectures
+(modules_forge/presets.py; a preset's name, shown in the dropdown, can be
+anything since Forge Neo's preset rewrite); a few name architectures that have no built-in
 preset (fibo2, flux3, h3, ideogram4, iris, ltx, sensenova, yue2) so they can still be
-recognised: their extensions add a preset of the same name. An empty set
+recognised: their extensions add a preset of that architecture. An empty set
 means unknown. A set with more than one label means the header cannot tell
 those architectures apart, and the LoRA belongs with each of them.
 
@@ -501,7 +502,7 @@ FAMILIES = [
         )],
     ),
     # Architectures without a built-in Forge preset. They match only when an
-    # extension adds a preset of the same name (fibo2-forge-neo adds fibo2).
+    # extension adds a preset of the same architecture (fibo2-forge-neo adds fibo2).
     _Family(
         "fibo2",
         [
