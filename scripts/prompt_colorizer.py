@@ -41,11 +41,12 @@ def on_ui_settings():
         "psn_colorizer_wildcard_color",
         shared.OptionInfo(
             WILDCARD_DEFAULT,
+            # no .info() on a gr.Code: Gradio 6 stacks it in a narrow column beside the editor, and a longer label runs under its buttons
             "Colorizer: wildcard color as JSON [darkThemeColor, lightThemeColor]",
             gr.Code,
             lambda: {"language": "json", "interactive": True},
             section=SECTION,
-        ).info("TAC does not color wildcards natively — this is the colorizer's own choice"),
+        ),
     )
 
 
