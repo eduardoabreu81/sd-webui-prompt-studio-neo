@@ -8,7 +8,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39.0+-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.4-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.5-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -45,9 +45,11 @@
 
 ## 🆕 What's New
 
-### v0.3.4 - Forge Neo's New Presets
+### v0.3.5 - reForge Support
 
-- **LoRA filter and Anima prefix follow the UI preset again** - on a Forge Neo with the [presets update](https://github.com/Haoming02/sd-webui-forge-classic/pull/1680), the preset list shows names such as *Z-Image-Turbo* instead of *zit*, which turned the autocomplete's architecture filter off and the Anima artist prefix to its fallback; both now read the preset's model, presets of your own from the **Preset Editor** included
+- **Runs on reForge (Gradio 6)** - the tag panels show up under the prompts again, in txt2img and img2img (opened later); before, they ended up at the bottom of the page
+- **Faster start on reForge and A1111** - the extension no longer makes the WebUI load a checkpoint while the extensions are being loaded
+- **Colorizer settings on Gradio 6** - the wildcard color field no longer has its note squeezed beside the editor
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Changelog) on the wiki.
 
