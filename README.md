@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39+_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.6-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.7-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -45,9 +45,9 @@
 
 ## 🆕 What's New
 
-### v0.3.6 - Autocomplete In img2img On reForge
+### v0.3.7 - Colorizer Stays In Line
 
-- **Autocomplete in img2img on reForge (Gradio 6)** - tag suggestions now also show up in img2img's prompts, which reForge only builds when the tab is first opened; Forge Neo is unchanged
+- **The colored prompt no longer drifts away from what you type** - with Windows display scaling (125% and similar), some prompts wrapped a word on a different line in the colored layer than in the real text box. From there on, lines looked like they had extra spaces at the end and edits in the middle of the prompt showed up away from the cursor. The colorizer now measures the text box exactly, so both layers wrap the same way.
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Changelog) on the wiki.
 
