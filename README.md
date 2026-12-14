@@ -7,21 +7,22 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Gradio](https://img.shields.io/badge/Gradio-4.39.0+-orange)](https://gradio.app/)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Gradio](https://img.shields.io/badge/Gradio-4.39+_%7C_6-orange)](https://gradio.app/)
 [![Version](https://img.shields.io/badge/Version-0.3.6-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)** · **[📖 Full documentation on the Wiki](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)** · **[📖 Full documentation on the Wiki](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)**
 
 </div>
 
-**The all-in-one prompt workstation for Forge Neo** — an interactive tag-chip prompt editor with translation, history, favorites, and quality presets, plus Danbooru/e621 tag autocompletion with LoRA trigger word injection. Two battle-tested extensions, one install.
+**The all-in-one prompt workstation for Forge Neo and reForge** — an interactive tag-chip prompt editor with translation, history, favorites, and quality presets, plus Danbooru/e621 tag autocompletion with LoRA trigger word injection. Two battle-tested extensions, one install.
 
 > [!Important]
 > **This is a unified fork.** Prompt Studio Neo merges two projects into a single extension:
-> the prompt editor created by [Physton](https://github.com/Physton) in [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one), and the tag autocompletion created by [DominikDoom](https://github.com/DominikDoom) in [a1111-sd-webui-tagcomplete](https://github.com/DominikDoom/a1111-sd-webui-tagcomplete). It is maintained exclusively for Forge Neo. If you are not running Forge Neo, **please use the original extensions instead**.
+> the prompt editor created by [Physton](https://github.com/Physton) in [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one), and the tag autocompletion created by [DominikDoom](https://github.com/DominikDoom) in [a1111-sd-webui-tagcomplete](https://github.com/DominikDoom/a1111-sd-webui-tagcomplete). It is maintained for Forge Neo and reForge. If you run neither, **please use the original extensions instead**.
 
 ---
 
@@ -198,9 +199,9 @@ GIFs of the editor in action (language switching, translation, weight adjustment
 
 ## 📦 Installation
 
-### For Forge Neo
+### For Forge Neo and reForge
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Navigate to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo`
 4. Click **Install** and reload WebUI
@@ -211,10 +212,11 @@ GIFs of the editor in action (language switching, translation, weight adjustment
 ### Requirements
 
 - ✅ [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+- ✅ [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Gradio 6)
 - ✅ Python 3.10+
 
 > [!Warning]
-> **Not using Forge Neo?** Use the original extensions ([prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one) · [tagcomplete](https://github.com/DominikDoom/a1111-sd-webui-tagcomplete)) instead. This extension will not work correctly on Automatic1111 or Forge Classic.
+> **Not using Forge Neo or reForge?** Use the original extensions ([prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one) · [tagcomplete](https://github.com/DominikDoom/a1111-sd-webui-tagcomplete)) instead. This extension will not work correctly on Automatic1111 or Forge Classic.
 
 ---
 
