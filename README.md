@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39+_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.3.7-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.3.8-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -45,9 +45,10 @@
 
 ## 🆕 What's New
 
-### v0.3.7 - Colorizer Stays In Line
+### v0.3.8 - LoRAs From Every LoRA Folder
 
-- **The colored prompt no longer drifts away from what you type** - with Windows display scaling (125% and similar), some prompts wrapped a word on a different line in the colored layer than in the real text box. From there on, lines looked like they had extra spaces at the end and edits in the middle of the prompt showed up away from the cursor. The colorizer now measures the text box exactly, so both layers wrap the same way.
+- **LoRAs from other folders keep their subfolder** - LoRAs in the folders of `--lora-dirs`, and the ones Forge Neo shares with ComfyUI or A1111 through `--forge-ref-comfy-home`, `--forge-ref-comfy-yaml` or `--forge-ref-a1111-home`, showed up in the autocomplete with the file name only, without the subfolder they are in. They now keep their path inside their own LoRA folder, as the ones in `models/Lora` do.
+- **LoRA autocomplete works on reForge** - reForge keeps its LoRA folders as a list, and the extension found no LoRA there at all. It now reads reForge's own folder list, including the extra LoRA folders set in its settings.
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Changelog) on the wiki.
 
