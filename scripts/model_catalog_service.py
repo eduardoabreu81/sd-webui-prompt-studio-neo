@@ -43,6 +43,26 @@ class ModelCatalogEntry:
         object.__setattr__(self, "network_hash", str(self.network_hash or "").strip())
 
 
+def model_root(path: str | Path, roots: Iterable[str | Path]) -> Path | None:
+    """The first folder of roots that holds path, or None."""
+    path = Path(path).absolute()
+    for root in roots or ():
+        if not root:
+            continue
+        root_path = Path(root).absolute()
+        if path.is_relative_to(root_path):
+            return root_path
+    return None
+
+
+def relative_model_name(path: str | Path, roots: Iterable[str | Path]) -> str | None:
+    """path relative to the folder of roots that holds it, as a posix string."""
+    root = model_root(path, roots)
+    if root is None:
+        return None
+    return Path(path).absolute().relative_to(root).as_posix()
+
+
 class ModelFileCatalog:
     """Thread-safe path index keyed by model type and user-facing identifiers."""
 
@@ -54,21 +74,22 @@ class ModelFileCatalog:
     def replace(
         self,
         model_type: str,
-        root: str | Path,
+        root: str | Path | Iterable[str | Path],
         entries: Iterable[ModelCatalogEntry],
     ) -> tuple[ModelCatalogEntry, ...]:
-        root_path = Path(root).absolute()
+        """root is the model folder, or a list of them (Forge Neo's --lora-dir
+        plus each --lora-dirs); relative names count from the file's own folder."""
+        roots = [root] if isinstance(root, (str, Path)) else list(root or ())
+        root_paths = [Path(r).absolute() for r in roots if r]
         normalized_entries = tuple(entries)
         index: dict[str, ModelCatalogEntry] = {}
 
         for entry in normalized_entries:
             path = entry.path
             candidates = [path.name, path.stem, entry.alias]
-            try:
-                relative = path.relative_to(root_path).as_posix()
+            relative = relative_model_name(path, root_paths)
+            if relative is not None:
                 candidates.extend((relative, str(Path(relative).with_suffix(""))))
-            except ValueError:
-                pass
 
             # setdefault makes duplicate filename stems deterministic and keeps
             # the same first-entry behaviour as Forge's ordered catalog.

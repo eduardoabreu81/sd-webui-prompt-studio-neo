@@ -4,6 +4,7 @@
 import glob
 import importlib
 import json
+import os
 import sqlite3
 import sys
 import urllib.parse
@@ -27,6 +28,7 @@ try:
         ModelCatalogEntry,
         find_companion_file,
         model_file_catalog,
+        relative_model_name,
     )
     from scripts.model_metadata_service import (
         preferred_network_name,
@@ -50,6 +52,7 @@ except ModuleNotFoundError:
         ModelCatalogEntry,
         find_companion_file,
         model_file_catalog,
+        relative_model_name,
     )
     from model_metadata_service import (
         preferred_network_name,
@@ -379,9 +382,9 @@ except Exception:
     pass
 
 
-def _native_network_entries(base_path: Path | None) -> list[ModelCatalogEntry]:
-    """Return Forge's authoritative LoRA catalog for ``base_path``."""
-    if _lora_module is None or base_path is None:
+def _native_network_entries(roots) -> list[ModelCatalogEntry]:
+    """Return Forge's authoritative LoRA catalog, which covers every LoRA folder."""
+    if _lora_module is None or not roots:
         return []
     try:
         # Forge performs the filesystem walk, reads safetensors metadata and
@@ -401,23 +404,36 @@ def _native_network_entries(base_path: Path | None) -> list[ModelCatalogEntry]:
         return []
 
 
-def _fallback_network_entries(base_path: Path | None) -> list[ModelCatalogEntry]:
-    """Compatibility discovery when the host does not expose a LoRA catalog."""
-    if base_path is None or not base_path.exists():
-        return []
-    return [
-        ModelCatalogEntry(path=path)
-        for path in sorted(base_path.rglob("*"))
-        if path.suffix.casefold() in MODEL_EXTENSIONS and path.is_file()
-    ]
+def _fallback_network_entries(roots) -> list[ModelCatalogEntry]:
+    """Compatibility discovery when the host does not expose a LoRA catalog:
+    every folder of roots, in order, each file once."""
+    entries, seen = [], set()
+    for root in roots or ():
+        if root is None or not root.exists():
+            continue
+        for path in sorted(root.rglob("*")):
+            if path.suffix.casefold() not in MODEL_EXTENSIONS or not path.is_file():
+                continue
+            # A folder inside another listed folder, or a link to it, must not
+            # list the same file twice.
+            key = os.path.normcase(os.path.realpath(path))
+            if key in seen:
+                continue
+            seen.add(key)
+            entries.append(ModelCatalogEntry(path=path))
+    return entries
 
 
-def _discover_networks(model_type: str, base_path: Path | None) -> tuple[ModelCatalogEntry, ...]:
-    if base_path is None:
+def _discover_networks(model_type: str, roots) -> tuple[ModelCatalogEntry, ...]:
+    if not roots:
         model_file_catalog.clear(model_type)
         return ()
-    entries = _native_network_entries(base_path) or _fallback_network_entries(base_path)
-    return model_file_catalog.replace(model_type, base_path, entries)
+    entries = _native_network_entries(roots) or _fallback_network_entries(roots)
+    return model_file_catalog.replace(model_type, roots, entries)
+
+
+def _lyco_shares_lora_folders() -> bool:
+    return [p.absolute() for p in LYCO_PATHS] == [p.absolute() for p in LORA_PATHS]
 
 
 def _forbidden_lora_aliases() -> set[str]:
@@ -431,15 +447,15 @@ def _forbidden_lora_aliases() -> set[str]:
 
 def _get_lora():
     """Publish and return the Forge LoRA catalog, with a filesystem fallback."""
-    entries = _discover_networks("lora", LORA_PATH)
-    if LYCO_PATH is not None and LORA_PATH is not None and LYCO_PATH.absolute() == LORA_PATH.absolute():
-        model_file_catalog.replace("lyco", LYCO_PATH, entries)
+    entries = _discover_networks("lora", LORA_PATHS)
+    if LORA_PATHS and _lyco_shares_lora_folders():
+        model_file_catalog.replace("lyco", LYCO_PATHS, entries)
     return entries
 
 
 def _get_lyco():
     """Publish and return a separate legacy LyCORIS catalog when configured."""
-    return _discover_networks("lyco", LYCO_PATH)
+    return _discover_networks("lyco", LYCO_PATHS)
 
 
 def _resolve_network_entry(model_type: str, identifier: str) -> ModelCatalogEntry | None:
@@ -451,7 +467,7 @@ def _resolve_network_entry(model_type: str, identifier: str) -> ModelCatalogEntr
     if model_type == "lora":
         _get_lora()
     elif model_type == "lyco":
-        if LYCO_PATH is not None and LORA_PATH is not None and LYCO_PATH.absolute() == LORA_PATH.absolute():
+        if LORA_PATHS and _lyco_shares_lora_folders():
             _get_lora()
         else:
             _get_lyco()
@@ -525,20 +541,18 @@ def _show_hidden_models() -> bool:
     return bool(getattr(shared.opts, "list_hidden_files", True))
 
 
-def is_visible(p: Path, base_path: Path | None) -> bool:
-    """Only folders inside the model root count as hidden, so a dot-folder
-    above it (for example '.models/Lora') does not hide every model."""
+def is_visible(p: Path, roots) -> bool:
+    """Only folders inside the model's own LoRA folder count as hidden, so a
+    dot-folder above it (for example '.models/Lora') does not hide every model."""
     if _show_hidden_models():
         return True
-    try:
-        parts = p.relative_to(base_path).parts
-    except (TypeError, ValueError):
-        # Additional --lora-dirs outside the primary root: judge the file only.
-        parts = (p.name,)
+    relative = relative_model_name(p, roots)
+    # A file outside every known folder: judge the file only.
+    parts = Path(relative).parts if relative is not None else (p.name,)
     return not any(part.startswith('.') for part in parts)
 
 
-def _model_rows(entries, base_path: Path | None):
+def _model_rows(entries, roots):
     """Build CSV rows: "rel/path/name.ext","sort_key",hash,"alias","arch"
 
     The alias column is what the frontend inserts into <lora:ALIAS:weight>.
@@ -564,7 +578,7 @@ def _model_rows(entries, base_path: Path | None):
     models = []
     for entry in entries:
         m = entry.path
-        if not m.exists() or not m.is_file() or not is_visible(m, base_path):
+        if not m.exists() or not m.is_file() or not is_visible(m, roots):
             continue
         if m.suffix.casefold() == ".safetensors":
             output_name, arch = _safetensors_info(m, cache, seen)
@@ -594,11 +608,8 @@ def _model_rows(entries, base_path: Path | None):
             continue
         if len(owners[alias.casefold()]) > 1:
             alias = m.stem
-        try:
-            name = m.relative_to(base_path).as_posix()
-        except (TypeError, ValueError):
-            # Forge may expose additional --lora-dirs outside the primary root.
-            name = m.name
+        # Relative to the file's own LoRA folder (--lora-dir or a --lora-dirs entry).
+        name = relative_model_name(m, roots) or m.name
         hash_val = get_lora_simple_hash(m) if model_keyword_installed else ""
         sort_key = sorter(m, name, True)
         results.append(f'"{name}","{sort_key}",{hash_val},"{alias}","{"|".join(arch)}"')
@@ -608,12 +619,12 @@ def _model_rows(entries, base_path: Path | None):
 
 def get_lora():
     """Write a list of all lora. See _model_rows() for the format."""
-    return _model_rows(_get_lora(), LORA_PATH)
+    return _model_rows(_get_lora(), LORA_PATHS)
 
 
 def get_lyco():
     """Write a list of all LyCORIS/LOHA. Same format as get_lora()."""
-    return _model_rows(_get_lyco(), LYCO_PATH)
+    return _model_rows(_get_lyco(), LYCO_PATHS)
 
 def get_style_names():
     try:
@@ -743,7 +754,7 @@ def write_temp_files(skip_wildcard_refresh = False):
         except Exception as e:
             print(f"[Tag Autocomplete Neo] Warning: could not load hash cache: {e}")
 
-    lora_exists = LORA_PATH is not None and LORA_PATH.exists()
+    lora_exists = any(p.exists() for p in LORA_PATHS)
     if lora_exists:
         try:
             lora = get_lora()
@@ -752,7 +763,7 @@ def write_temp_files(skip_wildcard_refresh = False):
         except Exception as e:
             print(f"[Tag Autocomplete Neo] Warning: could not write lora.txt: {e}")
 
-    # In Forge Neo, LYCO_PATH == LORA_PATH — LoRA and LyCORIS share one directory.
+    # In Forge Neo, LYCO_PATHS == LORA_PATHS — LoRA and LyCORIS share the same folders.
     # lora.txt already covers both; lyco.txt is not written separately.
 
     if model_keyword_installed:
@@ -1016,8 +1027,9 @@ def api_tac(_: gr.Blocks, app: FastAPI):
             else:
                 # Embeddings do not have a stable Forge catalog until a model is
                 # loaded, so retain a compatibility lookup for that type only.
-                base_path = get_path_for_type(model_type)
-                if base_path is not None and base_path.exists():
+                for base_path in get_path_for_type(model_type):
+                    if base_path is None or not base_path.exists():
+                        continue
                     img_glob = glob.glob(
                         base_path.as_posix() + f"/**/{glob.escape(filename)}.*",
                         recursive=True,
@@ -1031,6 +1043,8 @@ def api_tac(_: gr.Blocks, app: FastAPI):
                         ),
                         None,
                     )
+                    if image_path is not None:
+                        break
 
             if image_path is not None:
                 if blob:
@@ -1066,7 +1080,7 @@ def api_tac(_: gr.Blocks, app: FastAPI):
           2. Return Prompt Studio's own cached result when valid.
           3. Call CivitAI and persist only to Prompt Studio's internal cache.
         """
-        if LORA_PATH is None or not LORA_PATH.exists():
+        if not any(p.exists() for p in LORA_PATHS):
             return Response(status_code=404)
 
         entry = _resolve_network_entry("lora", lora_name)
@@ -1133,14 +1147,15 @@ def api_tac(_: gr.Blocks, app: FastAPI):
         return None
 
     def get_path_for_type(type):
+        """The folders to search for a model of this type, in order."""
         if type == "lora":
-            return LORA_PATH
+            return LORA_PATHS
         elif type == "lyco":
-            return LYCO_PATH
+            return LYCO_PATHS
         elif type == "embedding":
-            return EMB_PATH
+            return [EMB_PATH]
         else:
-            return None
+            return []
 
     @app.get("/tacapi/v1/thumb-preview/{filename}")
     async def get_thumb_preview(filename, type):

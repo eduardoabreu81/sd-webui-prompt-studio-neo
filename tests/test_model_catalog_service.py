@@ -7,6 +7,7 @@ from scripts.model_catalog_service import (
     ModelCatalogEntry,
     ModelFileCatalog,
     find_companion_file,
+    relative_model_name,
 )
 
 
@@ -82,6 +83,20 @@ class ModelFileCatalogTests(unittest.TestCase):
                 for child in other_root.iterdir():
                     child.unlink()
                 other_root.rmdir()
+
+    def test_relative_names_count_from_each_lora_folder(self):
+        # Forge Neo: models/Lora plus a --lora-dirs folder such as ComfyUI's
+        # models/loras (added by --forge-ref-comfy-home).
+        comfy_root = self.root / "ComfyUI" / "models" / "loras"
+        forge_root = self.root / "Forge" / "models" / "Lora"
+        forge_entry = ModelCatalogEntry(self._model("Forge/models/Lora/style/a.safetensors"))
+        comfy_entry = ModelCatalogEntry(self._model("ComfyUI/models/loras/chars/b.safetensors"))
+        self.catalog.replace("lora", [forge_root, comfy_root], [forge_entry, comfy_entry])
+
+        self.assertEqual(self.catalog.find("lora", "style/a"), forge_entry)
+        self.assertEqual(self.catalog.find("lora", "chars/b.safetensors"), comfy_entry)
+        self.assertEqual(relative_model_name(comfy_entry.path, [forge_root, comfy_root]), "chars/b.safetensors")
+        self.assertIsNone(relative_model_name(comfy_entry.path, [forge_root]))
 
     def test_find_companion_uses_exact_model_stem(self):
         model = self._model("styles/example.safetensors")
