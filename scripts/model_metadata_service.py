@@ -4,6 +4,8 @@ Prompt Studio owns the cache in this module. CivitAI Browser Neo artifacts are
 optional, read-only inputs: this module never creates or mutates ``.json`` or
 ``.api_info.json`` files next to models. ``.civitai.info`` is handled as a
 separate external/legacy format because it is not created by Browser Neo.
+ComfyUI-Lora-Manager's ``<name>.metadata.json`` is another read-only external
+source, ranked below Browser Neo and above ``.civitai.info``.
 """
 
 from __future__ import annotations
@@ -276,6 +278,23 @@ def _artifact_paths(path: Path) -> tuple[Path, Path, Path]:
     return browser_json_path, api_info_path, external_info_path
 
 
+def _lora_manager_path(path: Path) -> Path:
+    # https://github.com/willmiao/ComfyUI-Lora-Manager/blob/main/docs/metadata-json-schema.md
+    # Only the default storage mode is read, with the sidecar next to the model.
+    return Path(str(path.with_suffix("")) + ".metadata.json")
+
+
+def _lora_manager_civitai(data: dict[str, Any]) -> dict[str, Any]:
+    civitai = data.get("civitai")
+    return civitai if isinstance(civitai, dict) else {}
+
+
+def _lora_manager_base_model(data: dict[str, Any]) -> str:
+    # The user can edit this one in Lora Manager; "Unknown" is its placeholder.
+    value = str(data.get("base_model") or "").strip()
+    return "" if value.lower() == "unknown" else value
+
+
 def read_model_artifacts(file_path: str | os.PathLike[str]) -> dict[str, Any]:
     """Read Browser Neo and external sidecars without modifying them."""
     path = Path(file_path)
@@ -318,6 +337,20 @@ def read_model_artifacts(file_path: str | os.PathLike[str]) -> dict[str, Any]:
             _record_from_api_data(api_info, sidecar, source_name="browser_neo_api_info"),
             overwrite=True,
         )
+
+    lora_manager_path = _lora_manager_path(path)
+    lora_manager = _read_json(lora_manager_path) if lora_manager_path.is_file() else {}
+    if lora_manager:
+        # Returns {} when its Civitai model differs from Browser Neo's sidecar.
+        lora_manager_record = _record_from_api_data(
+            _lora_manager_civitai(lora_manager), sidecar, source_name="lora_manager_json"
+        )
+        if lora_manager_record:
+            lora_manager_record["sha256"] = normalize_sha256(lora_manager.get("sha256"))
+            lora_manager_record["base_model"] = _lora_manager_base_model(
+                lora_manager
+            ) or lora_manager_record.get("base_model", "")
+            _merge_record(result, lora_manager_record, overwrite=False)
 
     # This format is not owned by Browser Neo. Keep it as an independent,
     # lower-priority compatibility source.
@@ -418,6 +451,7 @@ def read_model_display_info(file_path: str | os.PathLike[str]) -> dict[str, Any]
     browser_json = _read_json(browser_json_path)
     browser_api = _read_json(api_info_path)
     external_info = _read_json(external_info_path)
+    lora_manager = _read_json(_lora_manager_path(path))
 
     result = {
         "modelId": None,
@@ -442,6 +476,23 @@ def read_model_display_info(file_path: str | os.PathLike[str]) -> dict[str, Any]
                 source_name="external_civitai_info",
             ),
         )
+    if lora_manager:
+        display = _display_from_api_data(
+            _lora_manager_civitai(lora_manager),
+            browser_json,
+            source_name="lora_manager_json",
+        )
+        if display:
+            # The user can rename the model and edit its description in Lora Manager.
+            model_name = str(lora_manager.get("model_name") or "").strip()
+            if model_name:
+                display["model"] = {**display.get("model", {}), "name": model_name}
+            if not display.get("description"):
+                display["description"] = str(lora_manager.get("modelDescription") or "")
+            display["baseModel"] = _lora_manager_base_model(lora_manager) or display.get(
+                "baseModel", ""
+            )
+            _merge_display(result, display)
     if browser_api:
         _merge_display(
             result,

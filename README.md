@@ -125,9 +125,11 @@ Colorizes the native Forge Neo prompt/negative-prompt textareas by tag type, liv
 *[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Feature-Extra-Networks)*
 
 - **LoRA / LyCORIS / Textual Inversion detection** — recognized chips highlighted with distinct colors, existence check, metadata popup with preview and trained keywords
+- **Video previews** - `.mp4` and `.webm` previews (Forge Neo) show a still frame on the cards and play in the popup ⭐
+- **ComfyUI LoRA Manager metadata** - reads the `.metadata.json` files next to your models for the model name, base model, trigger words and description ⭐
 - **LoRA and LyCORIS autocomplete** triggered by `<`, embeddings by `<e:`, with thumbnail previews
 - **Correct alias insertion** — uses the identifier Forge Neo expects, so tokens never blink ⭐
-- **Trigger word injection** on LoRA selection — reuses optional Browser Neo metadata or Prompt Studio's own SHA-256 cache, with configurable insertion position; model sidecars are never modified ⭐
+- **Trigger word injection** on LoRA selection — reuses optional Browser Neo or ComfyUI LoRA Manager metadata or Prompt Studio's own SHA-256 cache, with configurable insertion position; model sidecars are never modified ⭐
 
 ### 🤖 ChatGPT Integration
 *[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Feature-ChatGPT-Integration)*

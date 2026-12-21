@@ -155,6 +155,92 @@ class ModelMetadataServiceTests(unittest.TestCase):
         self.assertEqual(artifacts["trigger_words"], ["local trigger"])
         self.assertNotIn("external_civitai_info", artifacts["sources"])
 
+    def test_reads_lora_manager_metadata_json(self):
+        sidecar = self.write_json(
+            ".metadata.json",
+            {
+                "file_name": "example",
+                "model_name": "Renamed in Lora Manager",
+                "sha256": SHA_B.lower(),
+                "base_model": "Illustrious",
+                "modelDescription": "<p>Model description</p>",
+                "civitai": {
+                    "id": 22,
+                    "modelId": 11,
+                    "name": "v2.0",
+                    "baseModel": "SDXL 1.0",
+                    "trainedWords": ["glass sculpture"],
+                    "model": {"name": "Civitai name", "type": "LORA"},
+                    "images": [{"url": "https://example.com/a.jpeg"}, {"nsfwLevel": 1}],
+                },
+            },
+        )
+        original_bytes = sidecar.read_bytes()
+
+        artifacts = read_model_artifacts(self.model)
+        display = read_model_display_info(self.model)
+
+        self.assertEqual(artifacts["sha256"], SHA_B)
+        self.assertEqual(artifacts["base_model"], "Illustrious")
+        self.assertEqual(artifacts["trigger_words"], ["glass sculpture"])
+        self.assertEqual(artifacts["model_id"], 11)
+        self.assertEqual(artifacts["model_version_id"], 22)
+        self.assertIn("lora_manager_json", artifacts["sources"])
+        self.assertEqual(display["model"]["name"], "Renamed in Lora Manager")
+        self.assertEqual(display["name"], "v2.0")
+        self.assertEqual(display["baseModel"], "Illustrious")
+        self.assertEqual(display["description"], "<p>Model description</p>")
+        self.assertEqual(display["images"], ["https://example.com/a.jpeg"])
+        self.assertEqual(sidecar.read_bytes(), original_bytes)
+
+    def test_lora_manager_ranks_between_browser_neo_and_civitai_info(self):
+        self.write_json(
+            ".metadata.json",
+            {"model_name": "Lora Manager name", "base_model": "Unknown", "civitai": {}},
+        )
+        self.write_json(
+            ".civitai.info",
+            {
+                "modelId": 303,
+                "baseModel": "Pony",
+                "trainedWords": ["external trigger"],
+                "model": {"name": "Civitai info name"},
+            },
+        )
+
+        artifacts = read_model_artifacts(self.model)
+        display = read_model_display_info(self.model)
+
+        self.assertEqual(artifacts["base_model"], "Pony")
+        self.assertEqual(artifacts["trigger_words"], ["external trigger"])
+        self.assertEqual(display["model"]["name"], "Lora Manager name")
+        self.assertEqual(display["modelId"], 303)
+
+        self.write_json(".json", {"modelId": 303, "baseModel": "Illustrious"})
+        self.write_json(".metadata.json", {"base_model": "Flux.1 D", "civitai": {}})
+
+        self.assertEqual(read_model_artifacts(self.model)["base_model"], "Illustrious")
+
+    def test_ignores_lora_manager_when_browser_model_id_conflicts(self):
+        self.write_json(".json", {"modelId": 101, "activation text": "local trigger"})
+        self.write_json(
+            ".metadata.json",
+            {
+                "model_name": "Other model",
+                "base_model": "Wrong",
+                "civitai": {"modelId": 999, "trainedWords": ["wrong trigger"]},
+            },
+        )
+
+        artifacts = read_model_artifacts(self.model)
+        display = read_model_display_info(self.model)
+
+        self.assertEqual(artifacts["base_model"], "")
+        self.assertEqual(artifacts["trigger_words"], ["local trigger"])
+        self.assertNotIn("lora_manager_json", artifacts["sources"])
+        self.assertNotIn("lora_manager_json", display["sources"])
+        self.assertNotEqual(display["model"].get("name"), "Other model")
+
     def test_migrates_legacy_tac_fields_without_rewriting_sidecar(self):
         browser_json = self.write_json(
             ".json",
