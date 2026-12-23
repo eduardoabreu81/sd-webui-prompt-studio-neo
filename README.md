@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39+_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.4.1-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.4.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -44,6 +44,13 @@
 ---
 
 ## 🆕 What's New
+
+### v0.4.2 - Numbers Stay as You Typed Them
+
+- **Prompt scheduling keeps your numbers** - `[cat:dog:5]` no longer turns into `[cat:dog:5.0]`. The WebUI reads `5` as step 5 but `5.0` as 500% of the steps, so the swap never happened. A number in a tag now only changes when you change it in the panel ([#2](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/issues/2), thanks to [@blazah99](https://github.com/blazah99))
+- **A LoRA set to 0 stays at 0** - lowering a LoRA to 0 in the panel used to remove the number, and a LoRA without a number loads at full strength
+- **LoRA weights with extra parameters** - for tags such as `<lora:name:0.8:lbw=FACE>`, the panel showed weight 1, and changing it added a second number at the end. It now reads and changes the right one
+- **The last words you type always become tags** - clicking outside the prompt while the autocomplete list was open could leave them out of the panel until your next edit
 
 ### v0.4.1 - LoRA Popup Stays Clear of the Tag
 
