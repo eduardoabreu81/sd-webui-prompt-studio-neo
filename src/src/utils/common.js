@@ -51,15 +51,29 @@ export default {
     },
 
     /**
-     * Format a weight number so it always has at least one decimal place.
-     * Keeps the prompt text consistent and prevents the weight input from
-     * changing width when toggling between integer and fractional values
-     * (e.g. 1 → "1.0", 1.1 → "1.1", 1.12 → "1.12").
+     * Format a weight number for the prompt text. Integers stay integers: in
+     * prompt scheduling the WebUI reads "5" as step 5 but "5.0" as 500% of the
+     * steps, so adding a decimal place changes the image.
      * @param {number} n
      * @returns {string}
      */
     formatWeight(n) {
-        return Number.isInteger(n) ? n.toFixed(1) : String(n)
+        return String(n)
+    },
+
+    /**
+     * Write a weight number into a tag. A number that already has this value is
+     * left exactly as typed: [cat:dog:1.0] (100% of the steps) must not become
+     * [cat:dog:1] (step 1).
+     * @param {string} text
+     * @param {number} weightNum
+     * @returns {string}
+     */
+    replaceWeightNum(text, weightNum) {
+        return text.replace(this.weightNumRegex, (match, before, current) => {
+            if (Number(parseFloat(current).toFixed(6)) === weightNum) return match
+            return before + ':' + this.formatWeight(weightNum)
+        })
     },
 
     /**
