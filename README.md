@@ -116,18 +116,19 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-pro
 - **Wildcards** — `__` autocomplete with nested folders and YAML (UMI) support
 - **Chants** — prompt preset completion for longer phrase templates (`<c:`)
 
-### 🌈 Live Tag Colorizer ⭐ *(Stage 1)*
+### 🌈 Live Tag Colorizer ⭐
 *[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Feature-Live-Tag-Colorizer)*
 
-Colorizes the native Forge Neo prompt/negative-prompt textareas by tag type, live as you type — a read-only overlay rendered behind a transparent textarea, so copy/paste, undo, and native Gradio behavior are never affected.
+Colors the native prompt boxes as you type. Only the colors change: typing, undo, copy and paste and autocomplete stay as they were.
 
-- **Data-driven, nothing hardcoded** — reuses TAC's own Danbooru type colors (`tac_colormap`) and embedding color for regular tags, plus PAIO's `group_tags` colors for tags in a curated group, served read-only from `/prompt-studio-neo/paio-colors`
-- **Dedicated colors for extra networks and wildcards** — `<lora:…>` / `<lyco:…>` / `<hypernet:…>` tokens use TAC's LoRA color; `__wildcard__` tokens use their own configurable color pair
-- **`@artist` recognized** (Anima convention) — togglable independently in Settings
-- **Theme-aware** — every color is a `[darkThemeColor, lightThemeColor]` pair, picked automatically from page background luminance
-- **Instant, no typing delay** — coloring updates on every keystroke, with a lightweight watchdog that resyncs after paste, undo, or non-typed value changes (e.g. PAIO rewriting the textarea)
-- **Covers the four core prompt boxes** — txt2img/img2img prompt and negative prompt
-- **Off by default** — enable **Live Tag Colorizer** in **Settings → Prompt Studio Neo**; a restart or UI reload is required after enabling
+- **Tags by category** - the Danbooru colors and the embedding color of the autocomplete, and the group colors of the tag panel for tags in a group
+- **The syntax too** - weights, prompt editing, `BREAK` / `AND`, LoRAs, `__wildcards__`, `{variants}` and comments, each in its own color, and an unmatched bracket is underlined
+- **Weights you can see** - the text is shaded by its final weight, nested brackets included: warm above 1, cool below 1
+- **Every prompt box** - prompt and negative prompt of txt2img, img2img and Hires. fix
+- **`@artist` recognized** (Anima convention) - can be turned off in Settings
+- **Your own colors** - the wildcard color and the other syntax colors can be changed in Settings, for the dark and the light theme
+- **Off by default** - turn on **Live Tag Colorizer** in **Settings → Prompt Studio Neo**
+- **Also on its own** - [Prompt Highlight](https://github.com/eduardoabreu81/sd-prompt-highlight) has only the colors, for those who do not want the rest
 
 ### ➕ Extra Networks
 *[Full details on the Wiki →](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Feature-Extra-Networks)*
