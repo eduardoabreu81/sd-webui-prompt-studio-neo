@@ -9,7 +9,7 @@
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.39+_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.4.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-studio-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/stargazers)
 [![Wiki](https://img.shields.io/badge/📖-Wiki-blueviolet)](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki)
@@ -45,21 +45,13 @@
 
 ## 🆕 What's New
 
-### v0.4.2 - Numbers Stay as You Typed Them
+### v0.5.0 - Live Tag Colorizer: Syntax and Weights
 
-- **Prompt scheduling keeps your numbers** - `[cat:dog:5]` no longer turns into `[cat:dog:5.0]`. The WebUI reads `5` as step 5 but `5.0` as 500% of the steps, so the swap never happened. A number in a tag now only changes when you change it in the panel ([#2](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/issues/2), thanks to [@blazah99](https://github.com/blazah99))
-- **A LoRA set to 0 stays at 0** - lowering a LoRA to 0 in the panel used to remove the number, and a LoRA without a number loads at full strength
-- **LoRA weights with extra parameters** - for tags such as `<lora:name:0.8:lbw=FACE>`, the panel showed weight 1, and changing it added a second number at the end. It now reads and changes the right one
-- **The last words you type always become tags** - clicking outside the prompt while the autocomplete list was open could leave them out of the panel until your next edit
-
-### v0.4.1 - LoRA Popup Stays Clear of the Tag
-
-- **The LoRA info popup no longer covers the tag** - with a LoRA that has many trigger words, the popup could open right on top of its tag or of the toolbar above it (weight, brackets, delete), so the tag could not be edited or deleted. It now keeps clear of both: it opens below the tag, or above when it only fits there, and when it fits on neither side it takes the larger one and the trigger words scroll inside the popup
-
-### v0.4.0 - Video Previews and LoRA Manager Metadata
-
-- **Video previews on the cards** - LoRAs with an `.mp4` or `.webm` preview (Forge Neo accepts them) now show a still frame from the middle of the video on the Extra Networks cards of the tag panel, and the info popup plays the video. Before, these cards fell back to the Civitai image or the placeholder. Thanks to [@jobobby04](https://github.com/jobobby04), whose frame extraction for Prompt All-in-One Neo this is based on
-- **ComfyUI LoRA Manager metadata** - Prompt Studio reads the `.metadata.json` files that [ComfyUI LoRA Manager](https://github.com/willmiao/ComfyUI-Lora-Manager) saves next to your models, without changing them. The info popup shows the model name and description you set there, and its base model and trigger words also reach trigger word insertion and the quality presets. Civitai Browser Neo metadata still comes first, and `.civitai.info` fills what is missing. Requested by [@jobobby04](https://github.com/jobobby04) in [Prompt All-in-One Neo #14](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/14)
+- **The syntax is colored too** - weights, prompt editing, `BREAK` / `AND`, LoRAs, wildcards, variants and comments, each in its own color, and an unmatched bracket is underlined
+- **Weights you can see** - the text is shaded by its final weight: warm above 1, cool below 1
+- **Hires. fix prompts** - the colorizer now covers these boxes as well
+- **The hint of an empty prompt box is back** - it disappeared while the colorizer was on
+- **Right colors for your theme** - dark and light colors were swapped when the WebUI theme differed from the system theme
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-studio-neo/wiki/Changelog) on the wiki.
 
