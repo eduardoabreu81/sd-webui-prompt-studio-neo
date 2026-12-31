@@ -118,7 +118,7 @@ Colors the native prompt boxes as you type. Only the colors change: typing, undo
 - **Weights you can see** - the text is shaded by its final weight, nested brackets included: warm above 1, cool below 1
 - **Every prompt box** - prompt and negative prompt of txt2img, img2img and Hires. fix
 - **`@artist` recognized** (Anima convention) - can be turned off in Settings
-- **Your own colors** - the palette button below **Generate** opens a menu with every color, tag categories included: use the color picker, or type it as `#0b66b0` or as RGB. The suggestions of the autocomplete take the same tag colors, and there is a High contrast palette. Each theme, dark and light, has its own colors
+- **Your own colors** - the palette button below **Generate** opens a menu with every color, tag categories included: use the color picker, or type it as `#0b66b0` or as RGB. The suggestions of the autocomplete take the same tag colors, dark and light have their own colors, and you can save your themes with a name
 - **Off by default** - turn on **Live Tag Colorizer** in **Settings → Prompt Studio Neo**
 - **Also on its own** - [Prompt Highlight](https://github.com/eduardoabreu81/sd-prompt-highlight) has only the colors, for those who do not want the rest
 
